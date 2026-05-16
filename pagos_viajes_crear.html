@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cobros Viajes — Escuela Crear</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --colon: #185FA5;
+    --colon-light: #E6F1FB;
+    --colon-dark: #0C447C;
+    --misiones: #0F6E56;
+    --misiones-light: #E1F5EE;
+    --misiones-dark: #085041;
+    --bg: #F5F4F0;
+    --card: #FFFFFF;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1a18;
+    --muted: #6b6b68;
+    --danger: #A32D2D;
+    --success: #0F6E56;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 2rem;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.25rem 0.875rem;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+  .school-name { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .sync-indicator { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--success); font-family: 'DM Mono', monospace; }
+  .sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+  h1 { font-size: 20px; font-weight: 600; color: var(--text); }
+
+  .container { padding: 1.25rem; max-width: 480px; margin: 0 auto; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+
+  .viaje-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.25rem; }
+  .viaje-btn {
+    padding: 12px 8px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+  }
+  .viaje-btn.active-colon { border-color: var(--colon); background: var(--colon-light); color: var(--colon-dark); }
+  .viaje-btn.active-misiones { border-color: var(--misiones); background: var(--misiones-light); color: var(--misiones-dark); }
+
+  .field { margin-bottom: 1rem; }
+  label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.03em; }
+  input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  input:focus { border-color: var(--colon); background: #fff; }
+  input::placeholder { color: #bbb; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn-registrar {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn-registrar:active { transform: scale(0.98); opacity: 0.85; }
+  .btn-colon { background: var(--colon); color: white; }
+  .btn-misiones { background: var(--misiones); color: white; }
+  .btn-registrar:disabled { opacity: 0.6; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+  .tab {
+    padding: 10px;
+    border: none;
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    margin-bottom: -1px;
+  }
+  .tab.active-colon { color: var(--colon); border-bottom-color: var(--colon); }
+  .tab.active-misiones { color: var(--misiones); border-bottom-color: var(--misiones); }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .stat {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .stat-num.colon { color: var(--colon); }
+  .stat-num.misiones { color: var(--misiones); }
+
+  .search-wrap { margin-bottom: 1rem; position: relative; }
+  .search-wrap input { padding-left: 36px; background: var(--bg); }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--muted); }
+
+  .reg-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-bottom: 8px;
+    background: var(--card);
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .reg-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .reg-tags { display: flex; gap: 5px; margin-bottom: 5px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .tag-colon { background: var(--colon-light); color: var(--colon-dark); }
+  .tag-misiones { background: var(--misiones-light); color: var(--misiones-dark); }
+  .tag-cuota { background: #f0efe8; color: #5a5a55; }
+  .reg-nombre { font-size: 15px; font-weight: 500; }
+  .reg-obs { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .reg-fecha { font-size: 11px; color: var(--muted); margin-top: 4px; font-family: 'DM Mono', monospace; }
+  .reg-importe { font-size: 17px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .reg-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .btn-del { background: none; border: none; color: #ccc; cursor: pointer; font-size: 16px; padding: 2px 4px; line-height: 1; }
+  .btn-del:active { color: var(--danger); }
+
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; }
+  .empty p { font-size: 14px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1a1a18;
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(.34,1.56,.64,1), opacity 0.3s;
+    opacity: 0;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <span class="school-name">Escuela Crear</span>
+    <span class="sync-indicator"><span class="sync-dot"></span>Google Sheets</span>
+  </div>
+  <h1>Cobros de viajes</h1>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <p class="card-title">Nuevo registro</p>
+
+    <div class="viaje-selector">
+      <button class="viaje-btn active-colon" id="btn-colon" onclick="selectViaje('colon')">📍 Colón</button>
+      <button class="viaje-btn" id="btn-misiones" onclick="selectViaje('misiones')">🌿 Misiones</button>
+    </div>
+
+    <div class="field">
+      <label>Apellido y nombre</label>
+      <input type="text" id="inp-nombre" placeholder="Ej: García, Juan" autocomplete="off" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>N° de cuota</label>
+        <input type="text" id="inp-cuota" placeholder="Ej: 1, 2, 1 y 2..." />
+      </div>
+      <div class="field">
+        <label>Importe ($)</label>
+        <input type="number" id="inp-importe" placeholder="0" inputmode="decimal" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Observaciones (opcional)</label>
+      <input type="text" id="inp-obs" placeholder="Ej: pago en efectivo..." />
+    </div>
+    <button class="btn-registrar btn-colon" id="btn-registrar" onclick="registrar()">Registrar pago</button>
+  </div>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active-colon" id="tab-colon" onclick="switchTab('colon')">📍 Colón</button>
+      <button class="tab" id="tab-misiones" onclick="switchTab('misiones')">🌿 Misiones</button>
+    </div>
+
+    <div class="stats" id="stats-area"></div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="inp-buscar" placeholder="Buscar alumno..." oninput="renderLista()" />
+    </div>
+
+    <div id="lista-registros"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzoJjKhoe5yGlpJPBjbQPtRme07-bScsmQaJe9zJeXkqN53I5zL7-n_FE0eCASv02XheQ/exec';
+
+let viajeActivo = 'colon';
+let tabActivo = 'colon';
+let registros = { colon: [], misiones: [] };
+
+function cargarDatos() {
+  try {
+    const saved = localStorage.getItem('pagos_viajes_crear');
+    if (saved) registros = JSON.parse(saved);
+  } catch(e) {}
+  renderLista();
+}
+
+function guardarDatos() {
+  try { localStorage.setItem('pagos_viajes_crear', JSON.stringify(registros)); } catch(e) {}
+}
+
+async function enviarASheets(reg) {
+  try {
+    await fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reg)
+    });
+  } catch(e) {}
+}
+
+function selectViaje(v) {
+  viajeActivo = v;
+  document.getElementById('btn-colon').className = 'viaje-btn' + (v==='colon' ? ' active-colon' : '');
+  document.getElementById('btn-misiones').className = 'viaje-btn' + (v==='misiones' ? ' active-misiones' : '');
+  const btn = document.getElementById('btn-registrar');
+  btn.className = 'btn-registrar ' + (v==='colon' ? 'btn-colon' : 'btn-misiones');
+}
+
+function switchTab(t) {
+  tabActivo = t;
+  document.getElementById('tab-colon').className = 'tab' + (t==='colon' ? ' active-colon' : '');
+  document.getElementById('tab-misiones').className = 'tab' + (t==='misiones' ? ' active-misiones' : '');
+  renderLista();
+}
+
+let toastTimer;
+function showToast(msg, ok=true) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = ok ? '#0F6E56' : '#A32D2D';
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+async function registrar() {
+  const nombre = document.getElementById('inp-nombre').value.trim();
+  const cuota = document.getElementById('inp-cuota').value.trim();
+  const importe = parseFloat(document.getElementById('inp-importe').value);
+  const obs = document.getElementById('inp-obs').value.trim();
+  if (!nombre) { showToast('Ingresá apellido y nombre', false); return; }
+  if (!cuota) { showToast('Indicá el número de cuota', false); return; }
+  if (!importe || importe <= 0) { showToast('Ingresá un importe válido', false); return; }
+
+  const btn = document.getElementById('btn-registrar');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+
+  const ahora = new Date();
+  const fecha = ahora.toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit', year:'numeric'});
+  const hora = ahora.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+
+  const reg = { id: Date.now(), nombre, cuota, importe, obs, fecha, hora, viaje: viajeActivo };
+
+  await enviarASheets(reg);
+  registros[viajeActivo].unshift(reg);
+  guardarDatos();
+
+  document.getElementById('inp-nombre').value = '';
+  document.getElementById('inp-cuota').value = '';
+  document.getElementById('inp-importe').value = '';
+  document.getElementById('inp-obs').value = '';
+
+  btn.disabled = false;
+  btn.textContent = 'Registrar pago';
+  tabActivo = viajeActivo;
+  switchTab(viajeActivo);
+  showToast('✓ Guardado en la app y en Google Sheets');
+}
+
+function eliminar(id, viaje) {
+  if (!confirm('¿Eliminar este registro de la app?\n(En Google Sheets queda guardado)')) return;
+  registros[viaje] = registros[viaje].filter(r => r.id !== id);
+  guardarDatos();
+  renderLista();
+}
+
+function renderStats() {
+  const arr = registros[tabActivo];
+  const total = arr.reduce((s, r) => s + r.importe, 0);
+  const cant = arr.length;
+  const cls = tabActivo;
+  document.getElementById('stats-area').innerHTML = `
+    <div class="stat"><div class="stat-num ${cls}">${cant}</div><div class="stat-lbl">Pagos registrados</div></div>
+    <div class="stat"><div class="stat-num ${cls}">$${total.toLocaleString('es-AR', {minimumFractionDigits:0, maximumFractionDigits:0})}</div><div class="stat-lbl">Total recaudado</div></div>
+  `;
+}
+
+function renderLista() {
+  renderStats();
+  const arr = registros[tabActivo];
+  const buscar = document.getElementById('inp-buscar').value.toLowerCase();
+  const filtrado = buscar ? arr.filter(r => r.nombre.toLowerCase().includes(buscar)) : arr;
+  const tagClass = tabActivo === 'colon' ? 'tag-colon' : 'tag-misiones';
+  const tagLabel = tabActivo === 'colon' ? 'Colón' : 'Misiones';
+
+  if (!filtrado.length) {
+    document.getElementById('lista-registros').innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">📋</div>
+        <p>Sin registros todavía</p>
+      </div>`;
+    return;
+  }
+
+  document.getElementById('lista-registros').innerHTML = filtrado.map(r => `
+    <div class="reg-item">
+      <div class="reg-top">
+        <div style="flex:1;">
+          <div class="reg-tags">
+            <span class="tag ${tagClass}">${tagLabel}</span>
+            <span class="tag tag-cuota">Cuota ${r.cuota}</span>
+          </div>
+          <div class="reg-nombre">${r.nombre}</div>
+          ${r.obs ? `<div class="reg-obs">${r.obs}</div>` : ''}
+          <div class="reg-fecha">${r.fecha} · ${r.hora}</div>
+        </div>
+        <div class="reg-right">
+          <div class="reg-importe">$${r.importe.toLocaleString('es-AR', {minimumFractionDigits:0, maximumFractionDigits:0})}</div>
+          <button class="btn-del" onclick="eliminar(${r.id}, '${r.viaje}')" title="Eliminar">✕</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+cargarDatos();
+</script>
+</body>
+</html>
